@@ -4,739 +4,908 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MediMitra - Smart Medicine Reminder</title>
+<title>DoseCare - Smart Medicine Companion</title>
 
 <style>
 :root {
-    --bg: #f3f7f6;
-    --card: #ffffff;
-    --text: #193b38;
-    --muted: #718581;
-    --primary: #087f72;
-    --border: #e0eae7;
+  --bg:#f3f7fb;
+  --card:#ffffff;
+  --text:#203047;
+  --muted:#718096;
+  --primary:#167d91;
+  --secondary:#e4f5f5;
+  --border:#e3eaf0;
+  --danger:#dc5454;
+  --success:#239b70;
 }
 body.dark {
-    --bg: #142321;
-    --card: #203431;
-    --text: #edf7f3;
-    --muted: #a9bbb5;
-    --border: #38514b;
+  --bg:#101c29;
+  --card:#1b2a3a;
+  --text:#edf5fb;
+  --muted:#a8b7c7;
+  --primary:#55c2c7;
+  --secondary:#25434b;
+  --border:#344557;
 }
-* { box-sizing: border-box; }
+* {box-sizing:border-box}
 body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
-header {
-    background: var(--card);
-    padding: 17px 5%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-    gap: 12px;
-    flex-wrap: wrap;
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+.app {display:flex;min-height:100vh}
+.sidebar {
+  width:245px;
+  background:var(--card);
+  border-right:1px solid var(--border);
+  padding:24px 16px;
+  position:fixed;
+  inset:0 auto 0 0;
+  overflow:auto;
 }
-.logo { font-size: 25px; font-weight: bold; color: var(--primary); }
-header button, button {
-    border: none;
-    border-radius: 9px;
-    padding: 11px 15px;
-    background: var(--primary);
-    color: white;
-    cursor: pointer;
-    font-weight: bold;
+.brand {
+  color:var(--primary);
+  font-size:25px;
+  font-weight:bold;
+  margin:0 0 5px;
 }
-button:hover { opacity: .86; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-select, input, textarea {
-    width: 100%;
-    padding: 11px;
-    margin-top: 6px;
-    margin-bottom: 13px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--card);
-    color: var(--text);
+.tagline {color:var(--muted);font-size:12px;margin-bottom:30px}
+.nav-btn {
+  display:block;width:100%;text-align:left;
+  border:0;background:transparent;color:var(--text);
+  padding:13px;border-radius:10px;margin:5px 0;
 }
-label { font-size: 14px; font-weight: bold; }
-main { max-width: 1200px; margin: auto; padding: 25px 4%; }
-h1 { margin-bottom: 5px; }
-.muted { color: var(--muted); }
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-    margin: 25px 0;
+.nav-btn:hover,.nav-btn.active {
+  background:var(--secondary);color:var(--primary);
 }
-.card, .stat {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 19px;
+.main {margin-left:245px;width:calc(100% - 245px);padding:25px}
+.topbar {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px;
 }
-.stat strong { display: block; font-size: 28px; margin-top: 10px; }
-.layout {
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    gap: 20px;
-    align-items: start;
+.topbar h1 {font-size:25px;margin:0}
+.muted {color:var(--muted)}
+.page {display:none}
+.page.active {display:block}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:16px;margin-bottom:20px;
 }
-.medicine {
-    background: var(--card);
-    border: 1px solid var(--border);
-    padding: 17px;
-    border-radius: 12px;
-    margin-bottom: 13px;
+.card {
+  background:var(--card);border:1px solid var(--border);
+  border-radius:15px;padding:19px;margin-bottom:17px;
 }
-.medicine h3 { margin: 0 0 8px; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
-.secondary { background: #647b76; }
-.danger { background: #c94e4e; }
-.warning { color: #bd7919; font-weight: bold; }
-.good { color: #15936e; font-weight: bold; }
-.bad { color: #dc4d4d; font-weight: bold; }
-.empty { text-align: center; padding: 30px; color: var(--muted); }
-#photoPreview {
-    max-width: 100%;
-    max-height: 180px;
-    display: none;
-    margin-bottom: 12px;
-    border-radius: 10px;
+.stat {font-size:28px;font-weight:bold;margin:10px 0}
+.stat-label {color:var(--muted);font-size:13px}
+.card h3 {margin:0 0 15px}
+.btn {
+  border:0;background:var(--primary);color:white;
+  padding:10px 15px;border-radius:8px;
 }
+.btn:hover {opacity:.88}
+.btn.secondary {background:var(--secondary);color:var(--primary)}
+.btn.danger {background:var(--danger)}
+.btn.small {padding:7px 10px;font-size:12px}
+.actions {display:flex;gap:8px;flex-wrap:wrap}
+.form-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+.field {display:flex;flex-direction:column;gap:6px}
+.field label {font-size:13px;color:var(--muted)}
+.field input,.field select,.field textarea {
+  width:100%;padding:11px;border:1px solid var(--border);
+  border-radius:8px;background:var(--bg);color:var(--text);
+}
+.field textarea {min-height:75px;resize:vertical}
+.full {grid-column:1/-1}
+.table-wrap {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:550px}
+th,td {
+  text-align:left;padding:12px 9px;
+  border-bottom:1px solid var(--border);font-size:13px;
+}
+th {color:var(--muted)}
+.status {
+  display:inline-block;padding:5px 9px;border-radius:20px;
+  font-size:11px;background:var(--secondary);color:var(--primary);
+}
+.status.bad {background:#ffe8e8;color:#bd4141}
+.status.good {background:#e0f6eb;color:#168052}
+.status.warn {background:#fff1d8;color:#a76b08}
+.empty {text-align:center;padding:30px;color:var(--muted)}
+.day-grid {
+  display:grid;grid-template-columns:repeat(7,1fr);gap:5px;
+}
+.day {
+  min-height:70px;background:var(--bg);
+  border:1px solid var(--border);border-radius:8px;
+  padding:7px;cursor:pointer;font-size:12px;
+}
+.day.selected {outline:2px solid var(--primary)}
+.day.today {background:var(--secondary)}
+.day.has-dose:after {
+  content:"•";display:block;color:var(--primary);font-size:20px;
+}
+.progress {
+  height:9px;background:var(--border);
+  border-radius:10px;overflow:hidden;
+}
+.progress div {height:100%;background:var(--primary)}
+#photoPreview {max-width:180px;max-height:150px;display:none;margin-top:10px;border-radius:10px}
 #alertBox {
-    display: none;
-    padding: 16px;
-    border: 1px solid #d9a23d;
-    border-radius: 10px;
-    background: var(--card);
-    margin-bottom: 20px;
+  position:fixed;bottom:20px;right:20px;z-index:10;
+  background:var(--card);border:1px solid var(--border);
+  box-shadow:0 5px 25px #0002;padding:16px;border-radius:12px;
+  display:none;max-width:330px;
 }
-footer { text-align: center; padding: 25px; color: var(--muted); }
-@media(max-width: 800px) {
-    .layout { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
+.mobile-menu {display:none}
+@media(max-width:900px) {
+  .grid {grid-template-columns:repeat(2,1fr)}
+  .sidebar {width:190px}
+  .main {margin-left:190px;width:calc(100% - 190px)}
 }
-@media(max-width: 420px) {
-    header { align-items: flex-start; }
-    .stats { gap: 8px; }
-    .stat { padding: 12px; }
-    .stat strong { font-size: 23px; }
-    main { padding: 18px 12px; }
+@media(max-width:650px) {
+  .sidebar {display:none;z-index:5;width:245px}
+  .sidebar.open {display:block}
+  .main {margin:0;width:100%;padding:15px}
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .card {padding:13px}
+  .form-grid {grid-template-columns:1fr}
+  .full {grid-column:auto}
+  .mobile-menu {display:inline-block}
+  .day {min-height:52px;padding:4px}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<header>
-    <div class="logo">💊 MediMitra</div>
-    <div class="actions">
-        <select id="language" style="width:auto;margin:0">
-            <option value="en">English</option>
-            <option value="kn">ಕನ್ನಡ</option>
-            <option value="hi">हिन्दी</option>
-            <option value="ta">தமிழ்</option>
-            <option value="te">తెలుగు</option>
-        </select>
-        <button class="secondary" onclick="toggleTheme()">🌙 Theme</button>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">✚ DoseCare</div>
+  <div class="tagline">Your Smart Medicine Companion</div>
+
+  <button class="nav-btn active" onclick="showPage('dashboard',this)">⌂ Dashboard</button>
+  <button class="nav-btn" onclick="showPage('medicines',this)">▣ Medicines</button>
+  <button class="nav-btn" onclick="showPage('calendar',this)">▦ Calendar</button>
+  <button class="nav-btn" onclick="showPage('reminders',this)">◷ Reminders</button>
+  <button class="nav-btn" onclick="showPage('stock',this)">▤ Stock & Expiry</button>
+  <button class="nav-btn" onclick="showPage('family',this)">♧ Family Profiles</button>
+  <button class="nav-btn" onclick="showPage('reports',this)">▥ Reports</button>
+  <button class="nav-btn" onclick="showPage('settings',this)">⚙ Settings</button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="actions">
+    <button class="btn secondary mobile-menu" onclick="toggleMenu()">☰</button>
+    <div>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="muted" id="todayText"></div>
     </div>
+  </div>
+  <div class="actions">
+    <select id="profileSelect" onchange="switchProfile(this.value)"
+      style="padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)">
+    </select>
+    <button class="btn secondary" onclick="toggleTheme()">◐ Theme</button>
+  </div>
 </header>
 
-<main>
-    <h1 id="welcome">Welcome to MediMitra 👋</h1>
-    <p class="muted">Your smart medicine reminder and management system.</p>
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+  <div class="card">
+    <h2 id="welcome">Welcome to DoseCare!</h2>
+    <p class="muted">Manage your medicine schedule and keep track of your reminders.</p>
+  </div>
 
-    <div id="alertBox">
-        <h3 id="alertTitle">Medicine Reminder</h3>
-        <p id="alertMessage"></p>
-        <button onclick="snoozeReminder()">Snooze 5 minutes</button>
-        <button class="secondary" onclick="stopVoice()">Stop Voice</button>
+  <div class="grid">
+    <div class="card"><div class="stat-label">Total Medicines</div><div class="stat" id="totalMeds">0</div></div>
+    <div class="card"><div class="stat-label">Today's Doses</div><div class="stat" id="todayDoses">0</div></div>
+    <div class="card"><div class="stat-label">Taken Today</div><div class="stat" id="takenDoses">0</div></div>
+    <div class="card"><div class="stat-label">Pending Today</div><div class="stat" id="pendingDoses">0</div></div>
+    <div class="card"><div class="stat-label">Missed Doses</div><div class="stat" id="missedDoses">0</div></div>
+    <div class="card"><div class="stat-label">Low Stock</div><div class="stat" id="lowStock">0</div></div>
+    <div class="card"><div class="stat-label">Expired Medicines</div><div class="stat" id="expiredMeds">0</div></div>
+    <div class="card"><div class="stat-label">Adherence Today</div><div class="stat" id="adherence">0%</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Today's Medication Schedule</h3>
+    <div id="todaySchedule"></div>
+  </div>
+  <div class="card">
+    <h3>Alerts</h3>
+    <div id="dashboardAlerts"></div>
+  </div>
+</section>
+
+<!-- MEDICINES -->
+<section class="page" id="medicines">
+  <div class="card">
+    <h3 id="medicineFormTitle">Add Medicine</h3>
+    <form id="medicineForm">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="field">
+          <label>Medicine Name *</label>
+          <input id="medName" required maxlength="100" placeholder="Medicine name">
+        </div>
+        <div class="field">
+          <label>Medicine Type</label>
+          <select id="medType">
+            <option>Tablet</option><option>Capsule</option>
+            <option>Syrup</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Prescribed Dosage</label>
+          <input id="dosage" placeholder="As prescribed">
+        </div>
+        <div class="field">
+          <label>Quantity per Dose</label>
+          <input id="quantity" type="number" min="0.01" step="0.01" value="1" required>
+        </div>
+        <div class="field">
+          <label>Schedule Times (comma separated)</label>
+          <input id="times" placeholder="08:00, 20:00" required>
+        </div>
+        <div class="field">
+          <label>Starting Stock</label>
+          <input id="stock" type="number" min="0" value="0">
+        </div>
+        <div class="field">
+          <label>Low Stock Alert Level</label>
+          <input id="threshold" type="number" min="0" value="5">
+        </div>
+        <div class="field">
+          <label>Expiry Date</label>
+          <input id="expiry" type="date">
+        </div>
+        <div class="field">
+          <label>Start Date</label>
+          <input id="startDate" type="date">
+        </div>
+        <div class="field">
+          <label>End Date</label>
+          <input id="endDate" type="date">
+        </div>
+        <div class="field full">
+          <label>Doctor's Instructions / Notes</label>
+          <textarea id="instructions" placeholder="Enter the instructions provided by your doctor"></textarea>
+        </div>
+      </div>
+      <br>
+      <button class="btn" type="submit">Save Medicine</button>
+      <button class="btn secondary" type="button" onclick="resetMedicineForm()">Clear</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="topbar">
+      <h3>Medicine List</h3>
+      <input id="searchMedicine" placeholder="Search medicine..." oninput="renderMedicines()">
     </div>
+    <div class="table-wrap" id="medicineTable"></div>
+  </div>
+</section>
 
-    <section class="stats">
-        <div class="stat">
-            <span class="muted">Total Medicines</span>
-            <strong id="total">0</strong>
-        </div>
-        <div class="stat">
-            <span class="muted">Remaining Tablets</span>
-            <strong id="stock">0</strong>
-        </div>
-        <div class="stat">
-            <span class="muted">Low Stock</span>
-            <strong id="low">0</strong>
-        </div>
-        <div class="stat">
-            <span class="muted">Expired</span>
-            <strong id="expired">0</strong>
-        </div>
-    </section>
-
-    <div class="layout">
-
-        <section class="card">
-            <h2 id="formTitle">➕ Add Medicine</h2>
-
-            <form id="medicineForm">
-                <input type="hidden" id="editId">
-
-                <label>Medicine Name</label>
-                <input id="name" required placeholder="Enter medicine name">
-
-                <label>Prescribed Dosage</label>
-                <input id="dose" required placeholder="Example: 1 tablet">
-
-                <label>Medicine Type</label>
-                <select id="type">
-                    <option>Tablet</option>
-                    <option>Capsule</option>
-                    <option>Syrup</option>
-                    <option>Other</option>
-                </select>
-
-                <label>Reminder Time</label>
-                <input id="time" type="time" required>
-
-                <label>Initial Tablet Stock</label>
-                <input id="quantity" type="number" min="0" required>
-
-                <label>Quantity per dose</label>
-                <input id="perDose" type="number" min="0.01" step="0.01" value="1" required>
-
-                <label>Low Stock Warning Level</label>
-                <input id="threshold" type="number" min="0" value="5">
-
-                <label>Expiry Date</label>
-                <input id="expiry" type="date" required>
-
-                <label>Start Date</label>
-                <input id="startDate" type="date" required>
-
-                <label>End Date</label>
-                <input id="endDate" type="date" required>
-
-                <label>Doctor's Instructions</label>
-                <textarea id="instructions" placeholder="Enter prescribed instructions"></textarea>
-
-                <button type="submit" id="saveButton">Save Medicine</button>
-                <button type="button" class="secondary" onclick="resetForm()">Clear</button>
-            </form>
-        </section>
-
-        <section>
-            <div class="card" style="margin-bottom:16px">
-                <h2>💊 My Medicines</h2>
-                <p class="muted">Manage your medicines and check their status.</p>
-                <button onclick="loadMedicines()">↻ Refresh</button>
-                <button class="secondary" onclick="enableNotifications()">🔔 Enable Notifications</button>
-            </div>
-
-            <div id="medicineList"></div>
-        </section>
-
+<!-- CALENDAR -->
+<section class="page" id="calendar">
+  <div class="card">
+    <div class="topbar">
+      <button class="btn secondary" onclick="changeMonth(-1)">← Previous</button>
+      <h3 id="monthTitle"></h3>
+      <button class="btn secondary" onclick="changeMonth(1)">Next →</button>
     </div>
+    <div class="day-grid" id="calendarGrid"></div>
+  </div>
+  <div class="card">
+    <h3 id="selectedDateTitle">Selected Day</h3>
+    <div id="selectedDayList"></div>
+  </div>
+</section>
 
-    <section class="card" style="margin-top:22px">
-        <h2>📸 Medicine Photo Confirmation</h2>
-        <p class="muted">Select a scheduled dose, upload or capture a photo, then confirm separately.</p>
+<!-- REMINDERS -->
+<section class="page" id="reminders">
+  <div class="card">
+    <h3>Reminder Settings</h3>
+    <p class="muted">Keep this website open for scheduled browser reminders.</p>
+    <div class="actions">
+      <button class="btn" onclick="enableNotifications()">Enable Notifications</button>
+      <button class="btn secondary" onclick="testVoice()">Test Voice</button>
+      <button class="btn secondary" onclick="stopVoice()">Stop Voice</button>
+    </div>
+    <br>
+    <div class="field">
+      <label>Reminder Language</label>
+      <select id="voiceLanguage">
+        <option value="en-US">English</option>
+        <option value="kn-IN">Kannada</option>
+        <option value="hi-IN">Hindi</option>
+        <option value="ta-IN">Tamil</option>
+        <option value="te-IN">Telugu</option>
+      </select>
+    </div>
+    <br>
+    <div class="field">
+      <label><input type="checkbox" id="voiceEnabled" checked> Enable voice reminders</label>
+      <label><input type="checkbox" id="soundEnabled" checked> Enable sound reminders</label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Scheduled Reminders</h3>
+    <div id="reminderList"></div>
+  </div>
+</section>
 
-        <label>Select Medicine</label>
-        <select id="photoMedicine"></select>
+<!-- STOCK -->
+<section class="page" id="stock">
+  <div class="card">
+    <h3>Stock and Expiry Management</h3>
+    <div id="stockTable"></div>
+  </div>
+</section>
 
-        <label>Capture or Upload Photo</label>
-        <input type="file" id="photoInput" accept="image/*" capture="environment">
+<!-- FAMILY -->
+<section class="page" id="family">
+  <div class="card">
+    <h3>Family Profiles</h3>
+    <p class="muted">Profiles are stored locally in this browser. They are not separate protected accounts.</p>
+    <form id="profileForm" class="actions">
+      <input id="newProfile" required maxlength="40" placeholder="Family member name">
+      <button class="btn">Add Profile</button>
+    </form>
+    <br>
+    <div id="profileList"></div>
+  </div>
+</section>
 
-        <img id="photoPreview" alt="Medicine photo preview">
+<!-- REPORTS -->
+<section class="page" id="reports">
+  <div class="card">
+    <h3>Medication Reports</h3>
+    <p id="reportSummary"></p>
+    <div class="progress"><div id="reportProgress" style="width:0%"></div></div>
+    <br>
+    <div class="actions">
+      <button class="btn" onclick="downloadCSV()">Export CSV</button>
+      <button class="btn secondary" onclick="downloadJSON()">Backup JSON</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Dose History</h3>
+    <div id="historyTable"></div>
+  </div>
+</section>
 
-        <button onclick="confirmDose()">Confirm Dose Taken</button>
-        <p class="muted" id="photoStatus"></p>
-        <p class="muted">A photo does not prove ingestion. Only confirm a dose after you have actually taken it.</p>
-    </section>
+<!-- SETTINGS -->
+<section class="page" id="settings">
+  <div class="card">
+    <h3>Settings</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>Display Language</label>
+        <select id="language" onchange="changeLanguage(this.value)">
+          <option value="en">English</option>
+          <option value="kn">Kannada</option>
+          <option value="hi">Hindi</option>
+          <option value="ta">Tamil</option>
+          <option value="te">Telugu</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Display Name</label>
+        <input id="displayName" maxlength="40">
+      </div>
+    </div>
+    <br>
+    <div class="actions">
+      <button class="btn" onclick="saveSettings()">Save Settings</button>
+      <button class="btn secondary" onclick="toggleTheme()">Toggle Theme</button>
+      <button class="btn danger" onclick="clearAllData()">Delete All Local Data</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>About DoseCare</h3>
+    <p class="muted">DoseCare is a medicine schedule and stock tracking demonstration. Follow your healthcare professional's instructions for all medicines.</p>
+  </div>
+</section>
 
 </main>
+</div>
 
-<footer>
-    MediMitra © 2026 | Your Smart Medicine Companion
-</footer>
+<div id="alertBox">
+  <strong id="alertTitle">Reminder</strong>
+  <p id="alertMessage"></p>
+  <div class="actions">
+    <button class="btn small" onclick="closeAlert()">Close</button>
+    <button class="btn secondary small" onclick="snoozeReminder()">Snooze 5 min</button>
+  </div>
+</div>
 
 <script>
-let medicines = [];
-let reminderTimer = null;
-let currentReminder = null;
-let snoozeUntil = {};
-let notified = {};
-let editing = null;
+const KEY = "dosecare_demo_v1";
 
-const $ = id => document.getElementById(id);
-
-const translations = {
-    en: {
-        reminder: "It is time to check your scheduled medicine.",
-        stock: "tablets remaining",
-        taken: "Medicine dose confirmed.",
-        low: "Low stock warning",
-        expired: "This medicine is expired. Do not take it."
-    },
-    kn: {
-        reminder: "ನಿಮ್ಮ ಔಷಧಿಯ ಸಮಯವಾಗಿದೆ. ನಿಗದಿತ ಔಷಧಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
-        stock: "ಮಾತ್ರೆಗಳು ಉಳಿದಿವೆ",
-        taken: "ಔಷಧಿ ತೆಗೆದುಕೊಂಡಿರುವುದನ್ನು ದೃಢಪಡಿಸಲಾಗಿದೆ.",
-        low: "ಔಷಧಿ ಕಡಿಮೆ ಇದೆ",
-        expired: "ಈ ಔಷಧಿಯ ಅವಧಿ ಮುಗಿದಿದೆ. ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ."
-    },
-    hi: {
-        reminder: "आपकी दवा की जांच करने का समय हो गया है।",
-        stock: "गोलियाँ बची हैं",
-        taken: "दवा लेने की पुष्टि की गई।",
-        low: "दवा कम बची है",
-        expired: "इस दवा की समय सीमा समाप्त हो गई है। इसे न लें।"
-    },
-    ta: {
-        reminder: "மருந்து எடுத்துக்கொள்ளும் நேரத்தைச் சரிபார்க்கவும்.",
-        stock: "மாத்திரைகள் மீதமுள்ளன",
-        taken: "மருந்து எடுத்தது உறுதிப்படுத்தப்பட்டது.",
-        low: "மருந்து இருப்பு குறைவாக உள்ளது",
-        expired: "இந்த மருந்தின் காலாவதி தேதி முடிந்துவிட்டது. எடுத்துக்கொள்ள வேண்டாம்."
-    },
-    te: {
-        reminder: "మీ మందుల సమయాన్ని తనిఖీ చేయండి.",
-        stock: "మాత్రలు మిగిలి ఉన్నాయి",
-        taken: "మందు తీసుకున్నట్లు నిర్ధారించబడింది.",
-        low: "మందుల నిల్వ తక్కువగా ఉంది",
-        expired: "ఈ మందు గడువు ముగిసింది. తీసుకోకండి."
-    }
+let data = JSON.parse(localStorage.getItem(KEY) || "null") || {
+  profiles: [{id:"p1",name:"My Profile",medicines:[],history:[]}],
+  active:"p1",
+  displayName:"DoseCare User",
+  language:"en",
+  theme:"light"
 };
 
-function today() {
-    const d = new Date();
-    return d.getFullYear() + "-" +
-        String(d.getMonth()+1).padStart(2,"0") + "-" +
-        String(d.getDate()).padStart(2,"0");
+let selectedDate = dateString(new Date());
+let shownMonth = new Date();
+let activeReminder = null;
+let reminderQueue = [];
+let lastReminderCheck = "";
+let lastAlert = null;
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  refresh();
 }
 
-function expiryStatus(m) {
-    const days = Math.ceil(
-        (new Date(m.expiry + "T00:00:00") -
-         new Date(today() + "T00:00:00")) / 86400000
-    );
-
-    if (days < 0) return "Expired";
-    if (days <= 30) return "Expiring Soon";
-    return "Valid";
+function profile() {
+  return data.profiles.find(p => p.id === data.active) || data.profiles[0];
 }
 
-async function loadMedicines() {
-    try {
-        const response = await fetch("/api/medicines");
-        if (!response.ok) throw new Error("Server error");
-        const data = await response.json();
-        if (!Array.isArray(data)) throw new Error("Invalid data");
-        medicines = data;
-        render();
-    } catch (error) {
-        alert("Could not connect to MediMitra server. Please check that server.c is running.");
-    }
+function dateString(d) {
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
-async function saveData() {
-    try {
-        const response = await fetch("/api/medicines", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify(medicines)
-        });
-        if (!response.ok) throw new Error("Save failed");
-        return true;
-    } catch (error) {
-        alert("Unable to save medicine data.");
-        return false;
-    }
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
 }
 
-function render() {
-    $("total").textContent = medicines.length;
-    $("stock").textContent = medicines.reduce((s,m)=>s + Number(m.quantity),0);
-    $("low").textContent = medicines.filter(m=>
-        Number(m.quantity) <= Number(m.threshold) &&
-        expiryStatus(m) !== "Expired"
-    ).length;
-    $("expired").textContent = medicines.filter(m=>expiryStatus(m)==="Expired").length;
-
-    const list = $("medicineList");
-    list.innerHTML = "";
-
-    if (medicines.length === 0) {
-        list.innerHTML = '<div class="card empty">No medicines added yet. Add your first medicine!</div>';
-    }
-
-    medicines.forEach(m => {
-        const status = expiryStatus(m);
-        const stockLow = Number(m.quantity) <= Number(m.threshold);
-        const taken = (m.takenDates || []).includes(today());
-
-        const div = document.createElement("div");
-        div.className = "medicine";
-
-        const title = document.createElement("h3");
-        title.textContent = "💊 " + m.name;
-        div.appendChild(title);
-
-        const details = document.createElement("p");
-        details.textContent =
-            "Dose: " + m.dose +
-            " | Type: " + m.type +
-            " | Time: " + m.time;
-        div.appendChild(details);
-
-        const stock = document.createElement("p");
-        stock.textContent = "Stock: " + m.quantity + " tablets";
-        stock.className = stockLow ? "warning" : "good";
-        div.appendChild(stock);
-
-        const expiry = document.createElement("p");
-        expiry.textContent = "Expiry: " + m.expiry + " — " + status;
-        expiry.className = status === "Expired" ? "bad" :
-            status === "Expiring Soon" ? "warning" : "good";
-        div.appendChild(expiry);
-
-        const state = document.createElement("p");
-        state.textContent = taken ? "Today's dose: Taken" : "Today's dose: Pending";
-        div.appendChild(state);
-
-        if (m.instructions) {
-            const notes = document.createElement("p");
-            notes.textContent = "Instructions: " + m.instructions;
-            div.appendChild(notes);
-        }
-
-        const actions = document.createElement("div");
-        actions.className = "actions";
-
-        const edit = document.createElement("button");
-        edit.textContent = "Edit";
-        edit.onclick = () => editMedicine(m.id);
-
-        const refill = document.createElement("button");
-        refill.textContent = "Refill";
-        refill.className = "secondary";
-        refill.onclick = () => refillMedicine(m.id);
-
-        const del = document.createElement("button");
-        del.textContent = "Delete";
-        del.className = "danger";
-        del.onclick = () => deleteMedicine(m.id);
-
-        actions.append(edit, refill, del);
-        div.appendChild(actions);
-        list.appendChild(div);
-    });
-
-    const select = $("photoMedicine");
-    const previous = select.value;
-    select.innerHTML = '<option value="">Select medicine</option>';
-
-    medicines.forEach(m=>{
-        if (expiryStatus(m) !== "Expired") {
-            const option = document.createElement("option");
-            option.value = m.id;
-            option.textContent = m.name;
-            select.appendChild(option);
-        }
-    });
-
-    if (previous) select.value = previous;
+function showPage(id,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if(button) button.classList.add("active");
+  document.getElementById("pageTitle").textContent =
+    id.charAt(0).toUpperCase()+id.slice(1);
+  document.getElementById("sidebar").classList.remove("open");
+  refresh();
 }
 
-$("medicineForm").addEventListener("submit", async function(e) {
-    e.preventDefault();
-
-    const start = $("startDate").value;
-    const end = $("endDate").value;
-    const expiry = $("expiry").value;
-
-    if (end < start || expiry < start) {
-        alert("Please check the dates.");
-        return;
-    }
-
-    const id = $("editId").value;
-
-    const medicine = {
-        id: id || String(Date.now()),
-        name: $("name").value.trim(),
-        dose: $("dose").value.trim(),
-        type: $("type").value,
-        time: $("time").value,
-        quantity: Number($("quantity").value),
-        perDose: Number($("perDose").value),
-        threshold: Number($("threshold").value),
-        expiry: expiry,
-        startDate: start,
-        endDate: end,
-        instructions: $("instructions").value.trim(),
-        takenDates: id
-            ? (medicines.find(m=>m.id===id)?.takenDates || [])
-            : []
-    };
-
-    if (!medicine.name || medicine.quantity < 0 ||
-        medicine.perDose <= 0 || medicine.threshold < 0) {
-        alert("Please enter valid medicine details.");
-        return;
-    }
-
-    const index = medicines.findIndex(m=>m.id===id);
-
-    if (index >= 0) medicines[index] = medicine;
-    else medicines.push(medicine);
-
-    if (await saveData()) {
-        resetForm();
-        render();
-        alert("Medicine saved successfully!");
-    } else {
-        await loadMedicines();
-    }
-});
-
-function editMedicine(id) {
-    const m = medicines.find(x=>x.id===id);
-    if (!m) return;
-
-    $("editId").value = m.id;
-    $("name").value = m.name;
-    $("dose").value = m.dose;
-    $("type").value = m.type;
-    $("time").value = m.time;
-    $("quantity").value = m.quantity;
-    $("perDose").value = m.perDose;
-    $("threshold").value = m.threshold;
-    $("expiry").value = m.expiry;
-    $("startDate").value = m.startDate;
-    $("endDate").value = m.endDate;
-    $("instructions").value = m.instructions;
-
-    $("formTitle").textContent = "✏️ Edit Medicine";
-    window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function resetForm() {
-    $("medicineForm").reset();
-    $("editId").value = "";
-    $("perDose").value = 1;
-    $("threshold").value = 5;
-    $("formTitle").textContent = "➕ Add Medicine";
-}
-
-async function deleteMedicine(id) {
-    if (!confirm("Are you sure you want to delete this medicine?")) return;
-
-    const old = medicines;
-    medicines = medicines.filter(m=>m.id!==id);
-
-    if (await saveData()) render();
-    else medicines = old;
-}
-
-async function refillMedicine(id) {
-    const m = medicines.find(x=>x.id===id);
-    const amount = Number(prompt("How many tablets are being added?"));
-
-    if (!Number.isFinite(amount) || amount <= 0) return;
-
-    const old = m.quantity;
-    m.quantity += amount;
-
-    if (await saveData()) render();
-    else m.quantity = old;
-}
-
-$("photoInput").addEventListener("change", function() {
-    const file = this.files[0];
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-        alert("Please select an image.");
-        this.value = "";
-        return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-        alert("Choose an image smaller than 5 MB.");
-        this.value = "";
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = e => {
-        $("photoPreview").src = e.target.result;
-        $("photoPreview").style.display = "block";
-        $("photoStatus").textContent = "Photo ready for confirmation.";
-    };
-    reader.readAsDataURL(file);
-});
-
-async function confirmDose() {
-    const id = $("photoMedicine").value;
-    const m = medicines.find(x=>x.id===id);
-
-    if (!m) {
-        alert("Please select a medicine.");
-        return;
-    }
-
-    if (expiryStatus(m) === "Expired") {
-        alert("This medicine has expired. Do not take it.");
-        return;
-    }
-
-    if (today() < m.startDate || today() > m.endDate) {
-        alert("This medicine is outside its scheduled date range.");
-        return;
-    }
-
-    const file = $("photoInput").files[0];
-
-    if (!file) {
-        alert("Please capture or upload a photo first.");
-        return;
-    }
-
-    if ((m.takenDates || []).includes(today())) {
-        alert("Today's dose is already confirmed. Check your prescription for other scheduled doses.");
-        return;
-    }
-
-    if (m.quantity < m.perDose) {
-        alert("Not enough recorded stock. Please check the medicine stock.");
-        return;
-    }
-
-    if (!confirm("Have you actually taken this prescribed dose? Confirm only if yes.")) return;
-
-    const oldQuantity = m.quantity;
-    const oldDates = [...(m.takenDates || [])];
-
-    m.quantity -= m.perDose;
-    m.takenDates = [...oldDates, today()];
-
-    if (await saveData()) {
-        stopVoice();
-        $("alertBox").style.display = "none";
-        $("photoInput").value = "";
-        $("photoPreview").style.display = "none";
-        $("photoStatus").textContent = "Dose confirmation saved.";
-        render();
-        alert("Dose confirmed. Tablet stock updated.");
-    } else {
-        m.quantity = oldQuantity;
-        m.takenDates = oldDates;
-    }
-}
-
-function speak(message) {
-    if (!("speechSynthesis" in window)) return;
-
-    speechSynthesis.cancel();
-
-    const lang = $("language").value;
-    const locales = {
-        en:"en-IN", kn:"kn-IN", hi:"hi-IN",
-        ta:"ta-IN", te:"te-IN"
-    };
-
-    const utterance = new SpeechSynthesisUtterance(message);
-    utterance.lang = locales[lang];
-    utterance.rate = 0.9;
-    speechSynthesis.speak(utterance);
-}
-
-function stopVoice() {
-    if ("speechSynthesis" in window) speechSynthesis.cancel();
-}
-
-function checkReminders() {
-    const now = new Date();
-    const current = now.toTimeString().slice(0,5);
-    const date = today();
-
-    medicines.forEach(m=>{
-        const key = m.id + "-" + date;
-
-        if (expiryStatus(m)==="Expired") return;
-        if (date < m.startDate || date > m.endDate) return;
-        if ((m.takenDates || []).includes(date)) return;
-        if (current !== m.time) return;
-        if (notified[key]) return;
-        if (Date.now() < (snoozeUntil[key] || 0)) return;
-
-        notified[key] = true;
-        currentReminder = {id:m.id,key:key};
-
-        const lang = $("language").value;
-        const words = translations[lang];
-
-        $("alertTitle").textContent = "💊 " + m.name;
-        $("alertMessage").textContent =
-            words.reminder + " " + m.dose +
-            ". " + m.quantity + " " + words.stock;
-        $("alertBox").style.display = "block";
-
-        speak(m.name + ". " + words.reminder);
-
-        if ("Notification" in window &&
-            Notification.permission === "granted") {
-            new Notification("MediMitra - Medicine Reminder", {
-                body: m.name + ": " + words.reminder
-            });
-        }
-    });
-}
-
-function snoozeReminder() {
-    if (!currentReminder) return;
-    snoozeUntil[currentReminder.key] = Date.now() + 5 * 60 * 1000;
-    notified[currentReminder.key] = false;
-    stopVoice();
-    $("alertBox").style.display = "none";
-}
-
-async function enableNotifications() {
-    if (!("Notification" in window)) {
-        alert("Notifications are not supported by this browser.");
-        return;
-    }
-
-    const permission = await Notification.requestPermission();
-    alert(permission === "granted"
-        ? "Notifications enabled."
-        : "Notification permission was not granted.");
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
 }
 
 function toggleTheme() {
-    document.body.classList.toggle("dark");
-    localStorage.setItem(
-        "medimitra-theme",
-        document.body.classList.contains("dark") ? "dark" : "light"
-    );
+  document.body.classList.toggle("dark");
+  data.theme=document.body.classList.contains("dark")?"dark":"light";
+  localStorage.setItem(KEY,JSON.stringify(data));
 }
 
-$("language").addEventListener("change", function() {
-    localStorage.setItem("medimitra-language", this.value);
+function switchProfile(id) {
+  data.active=id;
+  save();
+}
+
+function renderProfiles() {
+  const select=document.getElementById("profileSelect");
+  select.innerHTML=data.profiles.map(p=>
+    `<option value="${escapeHTML(p.id)}" ${p.id===data.active?"selected":""}>${escapeHTML(p.name)}</option>`
+  ).join("");
+
+  document.getElementById("profileList").innerHTML=data.profiles.map(p=>
+    `<div class="card">
+      <strong>${escapeHTML(p.name)}</strong>
+      <span class="muted"> — ${p.medicines.length} medicines</span>
+      <div class="actions">
+      <button class="btn small" onclick="switchProfile('${p.id}')">Switch</button>
+      ${data.profiles.length>1?`<button class="btn danger small" onclick="deleteProfile('${p.id}')">Delete</button>`:""}
+      </div>
+    </div>`
+  ).join("");
+}
+
+document.getElementById("profileForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=document.getElementById("newProfile").value.trim();
+  if(!name)return;
+  data.profiles.push({id:"p"+Date.now(),name,medicines:[],history:[]});
+  data.active=data.profiles[data.profiles.length-1].id;
+  e.target.reset();
+  save();
 });
 
-const savedTheme = localStorage.getItem("medimitra-theme");
-if (savedTheme === "dark") document.body.classList.add("dark");
+function deleteProfile(id) {
+  if(data.profiles.length===1) return alert("Keep at least one profile.");
+  if(!confirm("Delete this local profile and its data?"))return;
+  data.profiles=data.profiles.filter(p=>p.id!==id);
+  if(data.active===id)data.active=data.profiles[0].id;
+  save();
+}
 
-const savedLanguage = localStorage.getItem("medimitra-language");
-if (savedLanguage) $("language").value = savedLanguage;
+function resetMedicineForm() {
+  document.getElementById("medicineForm").reset();
+  document.getElementById("editId").value="";
+  document.getElementById("medicineFormTitle").textContent="Add Medicine";
+}
 
-loadMedicines();
-reminderTimer = setInterval(checkReminders, 10000);
+document.getElementById("medicineForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const times=document.getElementById("times").value.split(",")
+    .map(t=>t.trim()).filter(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t));
 
+  if(!times.length) return alert("Enter at least one valid time, such as 08:00.");
+
+  const id=document.getElementById("editId").value;
+  const old=profile().medicines.find(m=>m.id===id);
+  const med={
+    id:id||"m"+Date.now(),
+    name:document.getElementById("medName").value.trim(),
+    type:document.getElementById("medType").value,
+    dosage:document.getElementById("dosage").value,
+    quantity:Number(document.getElementById("quantity").value),
+    times,
+    stock:Number(document.getElementById("stock").value),
+    threshold:Number(document.getElementById("threshold").value),
+    expiry:document.getElementById("expiry").value,
+    start:document.getElementById("startDate").value,
+    end:document.getElementById("endDate").value,
+    instructions:document.getElementById("instructions").value,
+    taken:old?.taken||{},
+    refills:old?.refills||[]
+  };
+
+  if(!med.name||med.quantity<=0||med.stock<0)return alert("Check the medicine details.");
+  const list=profile().medicines;
+  if(old) {
+    const index=list.findIndex(m=>m.id===id);
+    list[index]=med;
+  } else list.push(med);
+
+  resetMedicineForm();
+  save();
+  alert("Medicine saved.");
+});
+
+function editMedicine(id) {
+  const m=profile().medicines.find(x=>x.id===id);
+  if(!m)return;
+  document.getElementById("editId").value=m.id;
+  document.getElementById("medName").value=m.name;
+  document.getElementById("medType").value=m.type;
+  document.getElementById("dosage").value=m.dosage;
+  document.getElementById("quantity").value=m.quantity;
+  document.getElementById("times").value=m.times.join(", ");
+  document.getElementById("stock").value=m.stock;
+  document.getElementById("threshold").value=m.threshold;
+  document.getElementById("expiry").value=m.expiry;
+  document.getElementById("startDate").value=m.start;
+  document.getElementById("endDate").value=m.end;
+  document.getElementById("instructions").value=m.instructions;
+  document.getElementById("medicineFormTitle").textContent="Edit Medicine";
+  showPage("medicines");
+  window.scrollTo(0,0);
+}
+
+function deleteMedicine(id) {
+  if(!confirm("Delete this medicine and its local history?"))return;
+  profile().medicines=profile().medicines.filter(m=>m.id!==id);
+  save();
+}
+
+function refill(id) {
+  const m=profile().medicines.find(x=>x.id===id);
+  if(!m)return;
+  const amount=Number(prompt("Enter the refill quantity:"));
+  if(!Number.isFinite(amount)||amount<=0)return;
+  m.stock+=amount;
+  m.refills.push({date:dateString(new Date()),amount});
+  save();
+}
+
+function schedule(m,date) {
+  if(m.start&&date<m.start)return [];
+  if(m.end&&date>m.end)return [];
+  if(m.expiry&&date>m.expiry)return [];
+  return m.times.map(t=>({m,time:t,key:date+"_"+t}));
+}
+
+function getDoses(date) {
+  return profile().medicines.flatMap(m=>schedule(m,date));
+}
+
+function statusOf(d) {
+  const value=d.m.taken[d.key];
+  if(value)return "Taken";
+  const today=dateString(new Date());
+  const now=new Date();
+  if(dateStringFromKey(d.key)<today)return "Missed";
+  if(dateStringFromKey(d.key)===today) {
+    const [h,minute]=d.time.split(":").map(Number);
+    if(now.getHours()*60+now.getMinutes()>h*60+minute+30)return "Missed";
+  }
+  return "Pending";
+}
+
+function dateStringFromKey(key) {
+  return key.slice(0,10);
+}
+
+function confirmDose(id,key) {
+  const m=profile().medicines.find(x=>x.id===id);
+  if(!m||m.taken[key])return alert("This dose is already recorded.");
+  if(m.expiry&&dateStringFromKey(key)>m.expiry)return alert("This medicine is expired.");
+  if(m.stock<m.quantity)return alert("Insufficient recorded stock. Please check your stock.");
+  if(!confirm("Confirm that you have taken this scheduled dose?"))return;
+
+  m.stock-=m.quantity;
+  m.taken[key]={at:new Date().toISOString()};
+  profile().history.push({
+    medicine:m.name,key,quantity:m.quantity,at:new Date().toISOString()
+  });
+  save();
+}
+
+function renderMedicines() {
+  const q=document.getElementById("searchMedicine").value.toLowerCase();
+  const list=profile().medicines.filter(m=>m.name.toLowerCase().includes(q));
+  document.getElementById("medicineTable").innerHTML=list.length?`
+    <table><thead><tr><th>Medicine</th><th>Type</th><th>Times</th><th>Stock</th><th>Actions</th></tr></thead>
+    <tbody>${list.map(m=>`
+    <tr>
+      <td><strong>${escapeHTML(m.name)}</strong><br><span class="muted">${escapeHTML(m.dosage)}</span></td>
+      <td>${escapeHTML(m.type)}</td>
+      <td>${m.times.join(", ")}</td>
+      <td>${m.stock}</td>
+      <td><div class="actions">
+      <button class="btn small secondary" onclick="editMedicine('${m.id}')">Edit</button>
+      <button class="btn small secondary" onclick="refill('${m.id}')">Refill</button>
+      <button class="btn small danger" onclick="deleteMedicine('${m.id}')">Delete</button>
+      </div></td>
+    </tr>`).join("")}</tbody></table>`:
+    `<div class="empty">No medicines found. Add your first medicine above.</div>`;
+}
+
+function renderDashboard() {
+  const meds=profile().medicines;
+  const doses=getDoses(dateString(new Date()));
+  const taken=doses.filter(d=>statusOf(d)==="Taken").length;
+  const missed=doses.filter(d=>statusOf(d)==="Missed").length;
+  const pending=doses.filter(d=>statusOf(d)==="Pending").length;
+  const low=meds.filter(m=>m.stock<=m.threshold&&!(m.expiry&&m.expiry<dateString(new Date()))).length;
+  const expired=meds.filter(m=>m.expiry&&m.expiry<dateString(new Date())).length;
+
+  document.getElementById("welcome").textContent="Welcome, "+data.displayName+"!";
+  document.getElementById("totalMeds").textContent=meds.length;
+  document.getElementById("todayDoses").textContent=doses.length;
+  document.getElementById("takenDoses").textContent=taken;
+  document.getElementById("pendingDoses").textContent=pending;
+  document.getElementById("missedDoses").textContent=missed;
+  document.getElementById("lowStock").textContent=low;
+  document.getElementById("expiredMeds").textContent=expired;
+  document.getElementById("adherence").textContent=
+    doses.length?Math.round(taken/doses.length*100)+"%":"0%";
+
+  document.getElementById("todaySchedule").innerHTML=doses.length?
+    doses.sort((a,b)=>a.time.localeCompare(b.time)).map(d=>doseHTML(d)).join(""):
+    `<div class="empty">No scheduled doses today.</div>`;
+
+  let alerts=[];
+  meds.forEach(m=>{
+    if(m.expiry&&m.expiry<dateString(new Date()))alerts.push("Expired: "+m.name);
+    else if(m.stock<=m.threshold)alerts.push("Low stock: "+m.name);
+  });
+  document.getElementById("dashboardAlerts").innerHTML=alerts.length?
+    alerts.map(a=>`<p><span class="status warn">${escapeHTML(a)}</span></p>`).join(""):
+    `<p class="muted">No stock or expiry alerts.</p>`;
+}
+
+function doseHTML(d) {
+  const status=statusOf(d);
+  const cls=status==="Taken"?"good":status==="Missed"?"bad":"warn";
+  return `<div class="card">
+    <div class="topbar">
+      <div><strong>${escapeHTML(d.m.name)}</strong><br>
+      <span class="muted">${d.time} · ${escapeHTML(d.m.dosage)}</span></div>
+      <span class="status ${cls}">${status}</span>
+    </div>
+    ${status==="Pending"?`<button class="btn small" onclick="confirmDose('${d.m.id}','${d.key}')">Confirm Taken</button>`:""}
+  </div>`;
+}
+
+function changeMonth(amount) {
+  shownMonth.setMonth(shownMonth.getMonth()+amount);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const year=shownMonth.getFullYear(),month=shownMonth.getMonth();
+  document.getElementById("monthTitle").textContent=
+    shownMonth.toLocaleDateString("en",{month:"long",year:"numeric"});
+  const first=new Date(year,month,1).getDay();
+  const days=new Date(year,month+1,0).getDate();
+  let html=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
+    .map(x=>`<div class="muted" style="text-align:center">${x}</div>`).join("");
+  for(let i=0;i<first;i++)html+="<div></div>";
+  for(let n=1;n<=days;n++) {
+    const d=dateString(new Date(year,month,n));
+    const has=getDoses(d).length>0;
+    html+=`<div class="day ${d===selectedDate?"selected":""} ${d===dateString(new Date())?"today":""} ${has?"has-dose":""}" onclick="selectDay('${d}')">${n}</div>`;
+  }
+  document.getElementById("calendarGrid").innerHTML=html;
+  renderSelectedDay();
+}
+
+function selectDay(d) {
+  selectedDate=d;
+  renderCalendar();
+}
+
+function renderSelectedDay() {
+  document.getElementById("selectedDateTitle").textContent="Schedule for "+selectedDate;
+  const doses=getDoses(selectedDate);
+  document.getElementById("selectedDayList").innerHTML=doses.length?
+    doses.map(d=>doseHTML(d)).join(""):`<div class="empty">No scheduled medicines for this date.</div>`;
+}
+
+function renderStock() {
+  const meds=profile().medicines;
+  document.getElementById("stockTable").innerHTML=meds.length?`
+    <table><tr><th>Medicine</th><th>Remaining</th><th>Alert Level</th><th>Expiry</th><th>Status</th><th>Action</th></tr>
+    ${meds.map(m=>{
+      const expired=m.expiry&&m.expiry<dateString(new Date());
+      const low=m.stock<=m.threshold;
+      return `<tr><td>${escapeHTML(m.name)}</td><td>${m.stock}</td>
+      <td>${m.threshold}</td><td>${m.expiry||"Not entered"}</td>
+      <td><span class="status ${expired||low?"bad":"good"}">${expired?"Expired":low?"Low Stock":"OK"}</span></td>
+      <td><button class="btn small" onclick="refill('${m.id}')">Refill</button></td></tr>`;
+    }).join("")}</table>`:`<div class="empty">No medicines available.</div>`;
+}
+
+function renderReminders() {
+  const doses=getDoses(dateString(new Date())).sort((a,b)=>a.time.localeCompare(b.time));
+  document.getElementById("reminderList").innerHTML=doses.length?
+    doses.map(d=>`<p>${escapeHTML(d.m.name)} — ${d.time} — ${statusOf(d)}</p>`).join(""):
+    `<div class="empty">No reminders scheduled today.</div>`;
+}
+
+function renderReports() {
+  const h=profile().history;
+  const total=getDoses(dateString(new Date())).length;
+  const taken=getDoses(dateString(new Date())).filter(d=>statusOf(d)==="Taken").length;
+  const percent=total?Math.round(taken/total*100):0;
+  document.getElementById("reportSummary").textContent=
+    `Today's confirmed doses: ${taken} out of ${total}. Recorded dose history: ${h.length}.`;
+  document.getElementById("reportProgress").style.width=percent+"%";
+  document.getElementById("historyTable").innerHTML=h.length?`
+    <table><tr><th>Medicine</th><th>Schedule</th><th>Quantity</th><th>Confirmed At</th></tr>
+    ${h.slice().reverse().map(x=>`<tr><td>${escapeHTML(x.medicine)}</td><td>${escapeHTML(x.key)}</td><td>${x.quantity}</td><td>${new Date(x.at).toLocaleString()}</td></tr>`).join("")}</table>`:
+    `<div class="empty">No confirmed doses recorded yet.</div>`;
+}
+
+function downloadFile(name,content,type) {
+  const a=document.createElement("a");
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  a.href=url;a.download=name;a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadJSON() {
+  downloadFile("dosecare-backup.json",JSON.stringify(data,null,2),"application/json");
+}
+
+function downloadCSV() {
+  const rows=[["Medicine","Schedule","Quantity","Confirmed At"]];
+  profile().history.forEach(x=>rows.push([x.medicine,x.key,x.quantity,x.at]));
+  const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  downloadFile("dosecare-report.csv",csv,"text/csv");
+}
+
+function enableNotifications() {
+  if(!("Notification" in window))return alert("Notifications are not supported by this browser.");
+  Notification.requestPermission().then(p=>alert("Notification permission: "+p));
+}
+
+function showReminder(title,message) {
+  lastAlert={title,message};
+  document.getElementById("alertTitle").textContent=title;
+  document.getElementById("alertMessage").textContent=message;
+  document.getElementById("alertBox").style.display="block";
+  if(document.getElementById("voiceEnabled").checked&&"speechSynthesis" in window) {
+    const u=new SpeechSynthesisUtterance(message);
+    u.lang=document.getElementById("voiceLanguage").value;
+    speechSynthesis.speak(u);
+  }
+  if(document.getElementById("soundEnabled").checked) {
+    try {
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const oscillator=ctx.createOscillator();
+      oscillator.connect(ctx.destination);
+      oscillator.frequency.value=660;
+      oscillator.start();
+      oscillator.stop(ctx.currentTime+0.2);
+    } catch(e) {}
+  }
+  if("Notification" in window&&Notification.permission==="granted") {
+    new Notification(title,{body:message});
+  }
+}
+
+function closeAlert() {
+  document.getElementById("alertBox").style.display="none";
+  stopVoice();
+}
+
+function stopVoice() {
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+}
+
+function snoozeReminder() {
+  if(!lastAlert)return;
+  const reminder=lastAlert;
+  closeAlert();
+  setTimeout(()=>showReminder(reminder.title,reminder.message),5*60*1000);
+}
+
+function testVoice() {
+  showReminder("DoseCare Test","This is a test reminder from DoseCare.");
+}
+
+function reminderCheck() {
+  const now=new Date();
+  const today=dateString(now);
+  const current=String(now.getHours()).padStart(2,"0")+":"+
+    String(now.getMinutes()).padStart(2,"0");
+  const key=today+"_"+current;
+  if(lastReminderCheck===key)return;
+  lastReminderCheck=key;
+  getDoses(today).forEach(d=>{
+    if(d.time===current&&statusOf(d)==="Pending") {
+      showReminder("Medicine Reminder","It is time to check your schedule for "+d.m.name+".");
+    }
+  });
+}
+
+function changeLanguage(lang) {
+  data.language=lang;
+  save();
+  alert("Language preference saved. Some interface labels remain in English in this prototype.");
+}
+
+function saveSettings() {
+  data.displayName=document.getElementById("displayName").value.trim()||"DoseCare User";
+  data.language=document.getElementById("language").value;
+  save();
+  alert("Settings saved.");
+}
+
+function clearAllData() {
+  if(!confirm("Permanently delete all DoseCare data stored in this browser?"))return;
+  localStorage.removeItem(KEY);
+  location.reload();
+}
+
+function refresh() {
+  renderProfiles();
+  renderDashboard();
+  renderMedicines();
+  renderCalendar();
+  renderReminders();
+  renderStock();
+  renderReports();
+}
+
+document.getElementById("todayText").textContent=new Date().toDateString();
+document.getElementById("displayName").value=data.displayName;
+document.getElementById("language").value=data.language;
+document.body.classList.toggle("dark",data.theme==="dark");
+refresh();
+setInterval(reminderCheck,10000);
 </script>
 </body>
 </html>
